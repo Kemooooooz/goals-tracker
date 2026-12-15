@@ -264,32 +264,38 @@ document.addEventListener('input',function(e){
   save();render();
  }
 });
-function buildSummary(){
+function cleanName(t){return String(t||'').trim().replace(/\s+/g,' ');}
+function buildSummary(closing){
  var now=new Date(),lines=[];
  lines.push('📊 ملخص الأداء اليومي');
- if(state.name&&state.name.trim())lines.push('👤 '+state.name.trim());
+ var nm=cleanName(state.name);
+ if(nm)lines.push('👤 '+nm);
  lines.push('🗓️ '+DAYS_AR[now.getDay()]+' '+now.getDate()+' '+MONTHS_AR[now.getMonth()]+' '+now.getFullYear());
- lines.push('');
  METRICS.forEach(function(m){
   var d=achieved(m.key,'daily'),dg=state.goals[m.key].daily;
   var w=achieved(m.key,'weekly'),wg=state.goals[m.key].weekly;
   var mo=achieved(m.key,'monthly'),mg=state.goals[m.key].monthly;
-  lines.push(m.icon+' '+m.title+': اليوم '+fmt(d)+' / '+fmt(dg)+' ('+pct(d,dg)+'٪)');
-  lines.push('   الأسبوع: '+fmt(w)+' / '+fmt(wg)+' ('+pct(w,wg)+'٪) | الشهر: '+fmt(mo)+' / '+fmt(mg)+' ('+pct(mo,mg)+'٪)');
+  lines.push('');
+  lines.push(m.icon+' '+m.title);
+  lines.push('اليوم: '+fmt(d)+' / '+fmt(dg)+' ('+pct(d,dg)+'٪)');
+  lines.push('الأسبوع: '+fmt(w)+' / '+fmt(wg)+' ('+pct(w,wg)+'٪)');
+  lines.push('الشهر: '+fmt(mo)+' / '+fmt(mg)+' ('+pct(mo,mg)+'٪)');
  });
- var cands=state.candidates[todayKey()]||[];
+ var cands=(state.candidates[todayKey()]||[]).map(cleanName).filter(function(n){return n;});
  lines.push('');
- lines.push('🤝 المرشحون اليوم ('+cands.length+'):');
+ lines.push('🤝 المرشحون اليوم ('+cands.length+')');
  if(cands.length)cands.forEach(function(n,i){lines.push((i+1)+'. '+n);});
  else lines.push('لا يوجد');
+ if(closing){lines.push('');lines.push(closing);}
  return lines.join('\n');
 }
 function buildReport(){
- var lines=[];
- lines.push(state.uplineName&&state.uplineName.trim()?'السلام عليكم '+state.uplineName.trim():'السلام عليكم');
+ var up=cleanName(state.uplineName),lines=[];
+ lines.push(up?'السلام عليكم '+up:'السلام عليكم');
  lines.push('ده تقرير أدائي اليومي 👇');
  lines.push('');
- return lines.join('\n')+buildSummary();
+ lines.push('');
+ return lines.join('\n')+buildSummary('جزاك الله خيراً على المتابعة 🌹');
 }
 document.getElementById('reportBtn').addEventListener('click',function(){
  var phone=(state.uplinePhone||'').replace(/[^0-9]/g,'');
