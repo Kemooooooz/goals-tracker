@@ -44,7 +44,9 @@ input::placeholder{color:#5f7194}
 .add-row input{flex:1;text-align:center;min-height:46px}
 .add-btn{min-height:46px;padding:0 20px;font-family:inherit;font-size:.95rem;font-weight:600;border:1px solid var(--line);border-radius:12px;background:var(--glass2);color:var(--ink);cursor:pointer}
 .daily-goal{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:.88rem;color:var(--muted)}
-.daily-goal input{width:82px;min-height:40px;padding:6px 8px;text-align:center}
+.daily-goal input,.tt-goal input{border:1.5px solid var(--gold);background:rgba(201,168,76,.10);color:var(--gold2);font-weight:700;cursor:pointer}
+.daily-goal input{width:82px;min-height:44px;padding:6px 8px;text-align:center}
+.goal-hint{font-size:.78rem;color:var(--gold2)}
 .tt-metric{padding:14px 0;border-top:1px dashed var(--line)}
 .tt-metric:first-of-type{border-top:none;padding-top:0}
 .tt-head{display:flex;align-items:center;gap:9px;font-weight:700;font-size:1.02rem;margin-bottom:10px}
@@ -53,7 +55,7 @@ input::placeholder{color:#5f7194}
 .tt-row .plabel{color:var(--muted);font-weight:600}
 .tt-row .pval{font-weight:700;white-space:nowrap}
 .tt-goal{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.88rem;color:var(--muted)}
-.tt-goal input{width:88px;min-height:40px;padding:6px 8px;text-align:center}
+.tt-goal input{width:88px;min-height:44px;padding:6px 8px;text-align:center}
 .tt-goal .remain{font-weight:600;color:var(--gold2)}
 .big-btn{width:100%;min-height:56px;font-family:inherit;font-size:1.05rem;font-weight:700;border:none;border-radius:14px;cursor:pointer}
 .wa-btn{background:linear-gradient(160deg,#25d366,#128c4a);color:#fff}
@@ -222,7 +224,7 @@ document.getElementById('topTargets').innerHTML=METRICS.map(function(m){
  var rows=['weekly','monthly'].map(function(pk){
   var lbl=pk==='weekly'?'الأسبوع':'الشهر';
   return '<div class="tt-row"><span class="plabel">'+lbl+'</span><div class="bar" id="top-bar-'+m.key+'-'+pk+'"><i style="width:0%"></i></div><span class="pval" id="top-val-'+m.key+'-'+pk+'"></span></div>'
-   +'<div class="tt-goal"><label for="goal-'+m.key+'-'+pk+'" style="margin:0">الهدف</label><input type="number" inputmode="numeric" min="0" id="goal-'+m.key+'-'+pk+'" data-metric="'+m.key+'" data-period="'+pk+'"><span class="remain" id="top-remain-'+m.key+'-'+pk+'"></span></div>';
+   +'<div class="tt-goal"><label for="goal-'+m.key+'-'+pk+'" style="margin:0">✏️ الهدف</label><input type="number" inputmode="numeric" min="0" id="goal-'+m.key+'-'+pk+'" data-metric="'+m.key+'" data-period="'+pk+'" aria-label="اضغط لتعديل الهدف"><span class="remain" id="top-remain-'+m.key+'-'+pk+'"></span></div>';
  }).join('');
  return '<div class="tt-metric"><div class="tt-head"><span class="icon">'+m.icon+'</span><span>'+m.title+'</span></div>'+rows+'</div>';
 }).join('');
@@ -234,7 +236,7 @@ METRICS.forEach(function(m){
   +'<div class="remain-line"><span id="remain-'+m.key+'-daily"></span><span id="val-'+m.key+'-daily"></span></div>'
   +'<div class="btns-row"><button class="plus1" data-plus="'+m.key+'">+1</button><button class="minus1" data-minus="'+m.key+'" aria-label="إنقاص واحد">−1</button></div>'
   +'<div class="add-row"><input type="number" inputmode="numeric" min="1" placeholder="أضف رقم" id="add-'+m.key+'"><button class="add-btn" data-add="'+m.key+'">إضافة</button></div>'
-  +'<div class="daily-goal"><label for="goal-'+m.key+'-daily" style="margin:0">هدف اليوم</label><input type="number" inputmode="numeric" min="0" id="goal-'+m.key+'-daily" data-metric="'+m.key+'" data-period="daily"></div>';
+  +'<div class="daily-goal"><label for="goal-'+m.key+'-daily" style="margin:0">✏️ هدف اليوم</label><input type="number" inputmode="numeric" min="0" id="goal-'+m.key+'-daily" data-metric="'+m.key+'" data-period="daily" aria-label="اضغط لتعديل هدف اليوم"><span class="goal-hint">اضغط الرقم وغيّرو</span></div>';
  metricsEl.appendChild(sec);
 });
 var nameInput=document.getElementById('nameInput');
