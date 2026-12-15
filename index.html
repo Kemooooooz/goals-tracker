@@ -72,6 +72,13 @@ footer{max-width:560px;margin:22px auto 0;padding:0 18px;text-align:center;color
 .tt-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
 .tt-head .icon{font-size:1.25rem}
 .tt-row{display:grid;grid-template-columns:74px 1fr 104px;align-items:center;gap:10px;font-size:.92rem;margin-top:8px}
+.tt-goal{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.88rem;color:var(--muted)}
+.tt-goal input{width:92px;min-height:40px;padding:6px 8px;text-align:center;font-size:.98rem}
+.tt-goal .remain{font-weight:600;color:var(--navy)}
+.remain-line{margin-top:10px;font-size:.95rem;color:var(--muted)}
+.remain-line b{color:var(--navy)}
+.daily-goal{display:flex;align-items:center;gap:8px;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;font-size:.88rem;color:var(--muted)}
+.daily-goal input{width:84px;min-height:40px;padding:6px 8px;text-align:center;font-size:.98rem}
 .tt-row .plabel{color:var(--navy);font-weight:700}
 .tt-row .pval{text-align:left;font-weight:700;white-space:nowrap}
 .tt-row .bar{height:14px}
@@ -85,7 +92,7 @@ footer{max-width:560px;margin:22px auto 0;padding:0 18px;text-align:center;color
 <main>
   <section class="card top-targets">
     <h2>🎯 أهداف الأسبوع والشهر</h2>
-    <div class="sub">أهدافك الكبيرة قدامك أول، وبعدها تفاصيل اليوم تحت.</div>
+    <div class="sub">اكتب هدفك الأسبوعي والشهري هنا، والمؤشر بيوريك وصلت وين وباقي ليك كم. وتحت سجل اشتغلت كم الليلة.</div>
     <div id="topTargets"></div>
   </section>
   <section class="card">
@@ -140,7 +147,9 @@ var STORAGE_KEY='kimo-goals-tracker-v1';
 var METRICS=[
  {key:'presentations',title:'عروض العمل',icon:'🎤',defGoals:{daily:3,weekly:15,monthly:60}},
  {key:'followups',title:'المتابعات',icon:'📞',defGoals:{daily:10,weekly:50,monthly:200}},
- {key:'pv',title:'PV',icon:'⭐',defGoals:{daily:20,weekly:100,monthly:400}}
+ {key:'pv',title:'PV',icon:'⭐',defGoals:{daily:20,weekly:100,monthly:400}},
+ {key:'tashweeq',title:'تشويق',icon:'🔥',defGoals:{daily:5,weekly:25,monthly:100}},
+ {key:'dawa',title:'دعوة',icon:'✉️',defGoals:{daily:5,weekly:25,monthly:100}}
 ];
 var PERIODS=[{key:'weekly',label:'الأسبوع'},{key:'monthly',label:'الشهر'},{key:'daily',label:'اليوم'}];
 var DAYS_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -200,24 +209,20 @@ var metricsEl=document.getElementById('metrics');
 document.getElementById('topTargets').innerHTML=METRICS.map(function(m){
  var rows=['weekly','monthly'].map(function(pk){
   var lbl=pk==='weekly'?'الأسبوع':'الشهر';
-  return '<div class="tt-row"><span class="plabel">'+lbl+'</span><div class="bar" id="top-bar-'+m.key+'-'+pk+'"><i style="width:0%"></i></div><span class="pval" id="top-val-'+m.key+'-'+pk+'"></span></div>';
+  return '<div class="tt-row"><span class="plabel">'+lbl+'</span><div class="bar" id="top-bar-'+m.key+'-'+pk+'"><i style="width:0%"></i></div><span class="pval" id="top-val-'+m.key+'-'+pk+'"></span></div>'
+   +'<div class="tt-goal"><label for="goal-'+m.key+'-'+pk+'" style="margin:0">هدفي '+lbl+'</label><input type="number" inputmode="numeric" min="0" id="goal-'+m.key+'-'+pk+'" data-metric="'+m.key+'" data-period="'+pk+'"><span class="remain" id="top-remain-'+m.key+'-'+pk+'"></span></div>';
  }).join('');
  return '<div class="tt-metric"><div class="tt-head"><span>'+m.title+'</span><span class="icon">'+m.icon+'</span></div>'+rows+'</div>';
 }).join('');
 METRICS.forEach(function(m){
  var sec=document.createElement('section');sec.className='card';sec.style.marginBottom='14px';
- var goalOrder=['daily','weekly','monthly'];
- var goalLabels={daily:'اليوم',weekly:'الأسبوع',monthly:'الشهر'};
- var goals=goalOrder.map(function(pk){
-  return '<div><label for="goal-'+m.key+'-'+pk+'">هدف '+goalLabels[pk]+'</label><input type="number" inputmode="numeric" min="0" id="goal-'+m.key+'-'+pk+'" data-metric="'+m.key+'" data-period="'+pk+'"></div>';
- }).join('');
  sec.innerHTML='<div class="metric-head"><h2><span class="icon">'+m.icon+'</span>'+m.title+'</h2>'
-  +'<div class="today-wrap"><div class="today-num" id="today-'+m.key+'">0</div><div class="today-lbl">اليوم</div></div></div>'
+  +'<div class="today-wrap"><div class="today-num" id="today-'+m.key+'">0</div><div class="today-lbl">اشتغلت الليلة</div></div></div>'
   +'<div class="btns-row"><button class="plus1" data-plus="'+m.key+'">+1</button><button class="minus1" data-minus="'+m.key+'" aria-label="إنقاص واحد">−1</button></div>'
   +'<div class="add-row"><input type="number" inputmode="numeric" min="1" placeholder="أضف رقم" id="add-'+m.key+'"><button class="add-btn" data-add="'+m.key+'">إضافة</button></div>'
   +'<div class="progress-block"><div class="prog-row"><span class="plabel">اليوم</span><div class="bar" id="bar-'+m.key+'-daily"><i style="width:0%"></i></div><span class="pval" id="val-'+m.key+'-daily"></span></div></div>'
-  +'<div class="wm-line"><span>الأسبوع <b id="wm-'+m.key+'-weekly"></b></span><span>الشهر <b id="wm-'+m.key+'-monthly"></b></span></div>'
-  +'<div class="goals"><h3>أهدافي</h3><div class="goals-grid">'+goals+'</div></div>';
+  +'<div class="remain-line" id="remain-'+m.key+'-daily"></div>'
+  +'<div class="daily-goal"><label for="goal-'+m.key+'-daily" style="margin:0">هدف اليوم</label><input type="number" inputmode="numeric" min="0" id="goal-'+m.key+'-daily" data-metric="'+m.key+'" data-period="daily"></div>';
  metricsEl.appendChild(sec);
 });
 var nameInput=document.getElementById('nameInput');
@@ -235,21 +240,22 @@ function render(){
   document.getElementById('today-'+m.key).textContent=fmt(state.days[todayKey()][m.key]);
   PERIODS.forEach(function(p){
    var done=achieved(m.key,p.key),goal=state.goals[m.key][p.key],pc=pct(done,goal);
+   var remain=Math.max(0,goal-done);
    if(p.key==='daily'){
     var bar=document.getElementById('bar-'+m.key+'-daily');
     bar.firstElementChild.style.width=pc+'%';
     bar.classList.toggle('full',pc>=100);
     document.getElementById('val-'+m.key+'-daily').textContent=fmt(done)+' / '+fmt(goal)+' ('+pc+'٪)';
-   }else{
-    document.getElementById('wm-'+m.key+'-'+p.key).textContent=fmt(done)+' / '+fmt(goal)+' ('+pc+'٪)';
+    document.getElementById('remain-'+m.key+'-daily').innerHTML=remain>0?'باقي ليك <b>'+fmt(remain)+'</b> وتكمل هدف الليلة 💪':'🎉 كملت هدف الليلة، أحسنت!';
    }
    var gi=document.getElementById('goal-'+m.key+'-'+p.key);
-   if(document.activeElement!==gi)gi.value=goal;
+   if(gi&&document.activeElement!==gi)gi.value=goal;
    if(p.key!=='daily'){
     var tbar=document.getElementById('top-bar-'+m.key+'-'+p.key);
     tbar.firstElementChild.style.width=pc+'%';
     tbar.classList.toggle('full',pc>=100);
     document.getElementById('top-val-'+m.key+'-'+p.key).textContent=fmt(done)+' / '+fmt(goal)+' ('+pc+'٪)';
+    document.getElementById('top-remain-'+m.key+'-'+p.key).textContent=remain>0?'باقي '+fmt(remain):'🎉 كملتو';
    }
   });
  });
@@ -274,13 +280,13 @@ function renderHistory(){
  var wrap=document.getElementById('historyWrap');
  var hasData=keys.some(function(k){return METRICS.some(function(m){return (+state.days[k][m.key]||0)>0;});});
  if(!hasData&&keys.length<=1){wrap.innerHTML='<div class="empty">لسه ما في سجل، ابدأ اليوم وحيظهر هنا.</div>';return;}
- var html='<table><tr><th>اليوم</th><th>عروض العمل</th><th>المتابعات</th><th>PV</th></tr>';
+ var html='<div style="overflow-x:auto"><table><tr><th>اليوم</th>'+METRICS.map(function(m){return '<th>'+m.title+'</th>';}).join('')+'</tr>';
  keys.forEach(function(k){
   var d=parseKey(k);
   var label=(k===todayKey()?'اليوم':DAYS_AR[d.getDay()])+' '+d.getDate()+'/'+(d.getMonth()+1);
   html+='<tr'+(k===todayKey()?' class="today-h"':'')+'><td>'+label+'</td>'+METRICS.map(function(m){return '<td>'+fmt(state.days[k][m.key])+'</td>';}).join('')+'</tr>';
  });
- wrap.innerHTML=html+'</table>';
+ wrap.innerHTML=html+'</table></div>';
 }
 function changeToday(mk,delta){
  ensureToday();var t=todayKey();
