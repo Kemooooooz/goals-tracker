@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متابعة الأهداف اليومية</title>
+<meta name="theme-color" content="#0e1e3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0e1e3a;--navy2:#16294d;--gold:#c9a84c;--gold2:#e3c878;--bg:#f4f6fa;--card:#fff;--ink:#14213d;--muted:#64748f;--line:#e3e8f2;--ok:#1e9e6a;--radius:18px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Readex Pro',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:40px}
+header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:26px 20px 22px;border-bottom:3px solid var(--gold)}
+header h1{font-size:1.45rem;font-weight:700}header h1 .gold{color:var(--gold2)}
+header p{color:#b9c6de;font-size:.92rem;margin-top:4px}
+main{max-width:560px;margin:0 auto;padding:18px 14px 0;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 2px 10px rgba(14,30,58,.05)}
+label{font-size:.9rem;color:var(--muted);font-weight:500;display:block;margin-bottom:6px}
+input[type=text],input[type=number]{font-family:inherit;font-size:1.05rem;width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fbfcfe;color:var(--ink);outline:none;min-height:52px}
+input:focus{border-color:var(--gold)}
+.metric-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.metric-head h2{font-size:1.2rem;font-weight:700}.metric-head .icon{font-size:1.5rem}
+.today-row{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.today-num{font-size:2.6rem;font-weight:700;line-height:1;color:var(--navy);min-width:74px;text-align:center}
+.today-lbl{font-size:.85rem;color:var(--muted);text-align:center}
+.plus1{flex:1;min-height:60px;font-family:inherit;font-size:1.25rem;font-weight:700;border:none;border-radius:14px;background:linear-gradient(160deg,var(--gold2),var(--gold));color:#231a04;cursor:pointer}
+.plus1:active{transform:scale(.98)}
+.minus1{width:56px;min-height:60px;font-family:inherit;font-size:1.3rem;font-weight:700;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--muted);cursor:pointer}
+.add-row{display:flex;gap:10px;margin-top:10px}.add-row input{flex:1;text-align:center}
+.add-btn{min-height:52px;padding:0 22px;font-family:inherit;font-size:1rem;font-weight:600;border:none;border-radius:12px;background:var(--navy);color:#fff;cursor:pointer}
+.progress-block{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.prog-row{display:grid;grid-template-columns:64px 1fr 92px;align-items:center;gap:10px;font-size:.9rem}
+.prog-row .plabel{color:var(--muted);font-weight:500}
+.prog-row .pval{text-align:left;font-weight:600;white-space:nowrap}
+.bar{height:12px;background:#edf0f7;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .35s ease}
+.bar.full>i{background:linear-gradient(90deg,#178a5b,var(--ok))}
+.goals{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+.goals h3{font-size:.95rem;color:var(--muted);font-weight:600;margin-bottom:10px}
+.goals-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.goals-grid label{font-size:.82rem;margin-bottom:4px}
+.goals-grid input{text-align:center;padding:10px 6px;min-height:48px}
+.big-btn{width:100%;min-height:60px;font-family:inherit;font-size:1.15rem;font-weight:700;border:none;border-radius:14px;cursor:pointer}
+.copy-btn{background:linear-gradient(160deg,#1fae72,#178a5b);color:#fff}
+#summaryBox{display:none;width:100%;min-height:190px;font-family:inherit;font-size:.98rem;line-height:1.9;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:#fbfcfe;color:var(--ink);resize:vertical;margin-top:12px}
+.hint{font-size:.85rem;color:var(--muted);margin-top:8px}
+.btn-row{display:flex;gap:10px}
+.btn-row button{flex:1;min-height:54px;font-family:inherit;font-size:1rem;font-weight:600;border-radius:12px;cursor:pointer;border:1.5px solid var(--navy);background:#fff;color:var(--navy)}
+h2.section{font-size:1.1rem;font-weight:700;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+td:first-child,th:first-child{text-align:right;white-space:nowrap}
+tr.today-h td{font-weight:700;color:var(--navy)}
+.empty{color:var(--muted);text-align:center;padding:12px 0;font-size:.95rem}
+footer{max-width:560px;margin:22px auto 0;padding:0 18px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.9}
+#toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%) translateY(80px);background:var(--navy);color:#fff;padding:13px 24px;border-radius:99px;font-size:1rem;font-weight:600;opacity:0;transition:all .3s ease;z-index:50;box-shadow:0 8px 24px rgba(14,30,58,.35);pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+.saved-note{font-size:.85rem;color:var(--ok);font-weight:500;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>متابعة <span class="gold">الأهداف</span></h1>
+  <p id="dateLine"></p>
+</header>
+<main>
+  <section class="card">
+    <label for="nameInput">اسمك</label>
+    <input type="text" id="nameInput" placeholder="اكتب اسمك هنا" autocomplete="name">
+    <div class="saved-note">✓ بياناتك بتتحفظ تلقائياً في تلفونك</div>
+  </section>
+  <div id="metrics"></div>
+  <section class="card">
+    <button class="big-btn copy-btn" id="copyBtn">📋 انسخ ملخص الأداء</button>
+    <p class="hint">في آخر اليوم انسخ الملخص والصقه في مجموعة الواتساب.</p>
+    <textarea id="summaryBox" readonly></textarea>
+  </section>
+  <section class="card">
+    <h2 class="section">سجل الأيام الفاتت</h2>
+    <div id="historyWrap"></div>
+  </section>
+  <section class="card">
+    <h2 class="section">النسخة الاحتياطية</h2>
+    <div class="btn-row">
+      <button id="exportBtn">⬇️ تصدير نسخة</button>
+      <button id="importBtn">⬆️ استيراد نسخة</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+    <p class="hint">صدّر نسخة احتياطية عشان تنقل بياناتك لتلفون تاني أو تحفظها بأمان.</p>
+  </section>
+</main>
+<footer>بياناتك محفوظة في تلفونك بس، ما بتترسل لأي مكان.<br>الأسبوع بيتحسب من السبت للجمعة.</footer>
+<div id="toast"></div>
+<script>
+'use strict';
+var STORAGE_KEY='kimo-goals-tracker-v1';
+var METRICS=[
+ {key:'presentations',title:'عروض العمل',icon:'🎤',defGoals:{daily:3,weekly:15,monthly:60}},
+ {key:'followups',title:'المتابعات',icon:'📞',defGoals:{daily:10,weekly:50,monthly:200}},
+ {key:'pv',title:'PV',icon:'⭐',defGoals:{daily:20,weekly:100,monthly:400}}
+];
+var PERIODS=[{key:'daily',label:'اليوم'},{key:'weekly',label:'الأسبوع'},{key:'monthly',label:'الشهر'}];
+var DAYS_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function pad(n){return (n<10?'0':'')+n;}
+function dateKey(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function todayKey(){return dateKey(new Date());}
+function parseKey(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function defaultState(){var s={name:'',goals:{},days:{}};METRICS.forEach(function(m){s.goals[m.key]={daily:m.defGoals.daily,weekly:m.defGoals.weekly,monthly:m.defGoals.monthly};});return s;}
+function loadState(){
+ try{
+  var raw=localStorage.getItem(STORAGE_KEY);
+  if(!raw)return defaultState();
+  var s=JSON.parse(raw),d=defaultState();
+  if(typeof s.name!=='string')s.name='';
+  if(!s.goals||typeof s.goals!=='object')s.goals={};
+  METRICS.forEach(function(m){
+   if(!s.goals[m.key])s.goals[m.key]=d.goals[m.key];
+   PERIODS.forEach(function(p){var v=+s.goals[m.key][p.key];s.goals[m.key][p.key]=(isFinite(v)&&v>=0)?v:d.goals[m.key][p.key];});
+  });
+  if(!s.days||typeof s.days!=='object')s.days={};
+  return s;
+ }catch(e){return defaultState();}
+}
+var state=loadState();
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){toast('⚠️ ما قدرنا نحفظ، مساحة التلفون مليانة؟');}}
+function ensureToday(){
+ var t=todayKey();
+ if(!state.days[t]){state.days[t]={};METRICS.forEach(function(m){state.days[t][m.key]=0;});}
+ METRICS.forEach(function(m){var v=+state.days[t][m.key];state.days[t][m.key]=(isFinite(v)&&v>=0)?v:0;});
+}
+ensureToday();save();
+function weekRange(){
+ var now=new Date();now.setHours(0,0,0,0);
+ var sinceSat=(now.getDay()+1)%7;
+ var start=new Date(now);start.setDate(now.getDate()-sinceSat);
+ var end=new Date(start);end.setDate(start.getDate()+6);
+ return{start:dateKey(start),end:dateKey(end)};
+}
+function monthRange(){
+ var now=new Date();
+ return{start:dateKey(new Date(now.getFullYear(),now.getMonth(),1)),end:dateKey(new Date(now.getFullYear(),now.getMonth()+1,0))};
+}
+function sumRange(mk,start,end){var t=0;Object.keys(state.days).forEach(function(k){if(k>=start&&k<=end)t+=(+state.days[k][mk]||0);});return t;}
+function achieved(mk,period){
+ if(period==='daily')return +state.days[todayKey()][mk]||0;
+ var r=period==='weekly'?weekRange():monthRange();
+ return sumRange(mk,r.start,r.end);
+}
+function pct(done,goal){if(!goal||goal<=0)return done>0?100:0;return Math.min(100,Math.round(done/goal*100));}
+function fmt(n){return (+n||0).toLocaleString('en-US');}
+var metricsEl=document.getElementById('metrics');
+METRICS.forEach(function(m){
+ var sec=document.createElement('section');sec.className='card';sec.style.marginBottom='16px';
+ var prog=PERIODS.map(function(p){
+  return '<div class="prog-row"><span class="plabel">'+p.label+'</span><div class="bar" id="bar-'+m.key+'-'+p.key+'"><i style="width:0%"></i></div><span class="pval" id="val-'+m.key+'-'+p.key+'"></span></div>';
+ }).join('');
+ var goals=PERIODS.map(function(p){
+  return '<div><label for="goal-'+m.key+'-'+p.key+'">هدف '+p.label+'</label><input type="number" inputmode="numeric" min="0" id="goal-'+m.key+'-'+p.key+'" data-metric="'+m.key+'" data-period="'+p.key+'"></div>';
+ }).join('');
+ sec.innerHTML='<div class="metric-head"><h2>'+m.title+'</h2><span class="icon">'+m.icon+'</span></div>'
+  +'<div class="today-row"><div><div class="today-num" id="today-'+m.key+'">0</div><div class="today-lbl">منجز اليوم</div></div>'
+  +'<button class="plus1" data-plus="'+m.key+'">+1</button><button class="minus1" data-minus="'+m.key+'" aria-label="إنقاص واحد">−1</button></div>'
+  +'<div class="add-row"><input type="number" inputmode="numeric" min="1" placeholder="أضف رقم" id="add-'+m.key+'"><button class="add-btn" data-add="'+m.key+'">إضافة</button></div>'
+  +'<div class="progress-block">'+prog+'</div>'
+  +'<div class="goals"><h3>أهدافي</h3><div class="goals-grid">'+goals+'</div></div>';
+ metricsEl.appendChild(sec);
+});
+var nameInput=document.getElementById('nameInput');
+nameInput.value=state.name||'';
+nameInput.addEventListener('input',function(){state.name=nameInput.value;save();});
+function render(){
+ ensureToday();
+ var now=new Date();
+ document.getElementById('dateLine').textContent=DAYS_AR[now.getDay()]+' '+now.getDate()+' '+MONTHS_AR[now.getMonth()]+' '+now.getFullYear()+' — حدّد هدفك وحدّث المنجز أول بأول';
+ METRICS.forEach(function(m){
+  document.getElementById('today-'+m.key).textContent=fmt(state.days[todayKey()][m.key]);
+  PERIODS.forEach(function(p){
+   var done=achieved(m.key,p.key),goal=state.goals[m.key][p.key],pc=pct(done,goal);
+   var bar=document.getElementById('bar-'+m.key+'-'+p.key);
+   bar.firstElementChild.style.width=pc+'%';
+   bar.classList.toggle('full',pc>=100);
+   document.getElementById('val-'+m.key+'-'+p.key).textContent=fmt(done)+' / '+fmt(goal)+' ('+pc+'٪)';
+   var gi=document.getElementById('goal-'+m.key+'-'+p.key);
+   if(document.activeElement!==gi)gi.value=goal;
+  });
+ });
+ renderHistory();
+}
+function renderHistory(){
+ var keys=Object.keys(state.days).sort().reverse().slice(0,14);
+ var wrap=document.getElementById('historyWrap');
+ var hasData=keys.some(function(k){return METRICS.some(function(m){return (+state.days[k][m.key]||0)>0;});});
+ if(!hasData&&keys.length<=1){wrap.innerHTML='<div class="empty">لسه ما في سجل، ابدأ اليوم وحيظهر هنا.</div>';return;}
+ var html='<table><tr><th>اليوم</th><th>عروض العمل</th><th>المتابعات</th><th>PV</th></tr>';
+ keys.forEach(function(k){
+  var d=parseKey(k);
+  var label=(k===todayKey()?'اليوم':DAYS_AR[d.getDay()])+' '+d.getDate()+'/'+(d.getMonth()+1);
+  html+='<tr'+(k===todayKey()?' class="today-h"':'')+'><td>'+label+'</td>'+METRICS.map(function(m){return '<td>'+fmt(state.days[k][m.key])+'</td>';}).join('')+'</tr>';
+ });
+ wrap.innerHTML=html+'</table>';
+}
+function changeToday(mk,delta){
+ ensureToday();var t=todayKey();
+ state.days[t][mk]=Math.max(0,(+state.days[t][mk]||0)+delta);
+ save();render();
+}
+document.addEventListener('click',function(e){
+ if(!e.target.getAttribute)return;
+ var plus=e.target.getAttribute('data-plus'),minus=e.target.getAttribute('data-minus'),add=e.target.getAttribute('data-add');
+ if(plus)changeToday(plus,1);
+ if(minus)changeToday(minus,-1);
+ if(add){
+  var inp=document.getElementById('add-'+add),v=parseInt(inp.value,10);
+  if(isFinite(v)&&v>0){changeToday(add,v);inp.value='';toast('تمت الإضافة ✓');}
+  else toast('اكتب رقم صحيح أول');
+ }
+});
+document.addEventListener('input',function(e){
+ if(!e.target.getAttribute)return;
+ var mk=e.target.getAttribute('data-metric');
+ if(mk){
+  var v=parseInt(e.target.value,10);
+  state.goals[mk][e.target.getAttribute('data-period')]=(isFinite(v)&&v>=0)?v:0;
+  save();render();
+ }
+});
+function buildSummary(){
+ var now=new Date(),lines=[];
+ lines.push('📊 ملخص الأداء اليومي');
+ if(state.name&&state.name.trim())lines.push('👤 '+state.name.trim());
+ lines.push('🗓️ '+DAYS_AR[now.getDay()]+' '+now.getDate()+' '+MONTHS_AR[now.getMonth()]+' '+now.getFullYear());
+ lines.push('');
+ METRICS.forEach(function(m){
+  var d=achieved(m.key,'daily'),dg=state.goals[m.key].daily;
+  var w=achieved(m.key,'weekly'),wg=state.goals[m.key].weekly;
+  var mo=achieved(m.key,'monthly'),mg=state.goals[m.key].monthly;
+  lines.push(m.icon+' '+m.title+': اليوم '+fmt(d)+' / '+fmt(dg)+' ('+pct(d,dg)+'٪)');
+  lines.push('   الأسبوع: '+fmt(w)+' / '+fmt(wg)+' ('+pct(w,wg)+'٪) | الشهر: '+fmt(mo)+' / '+fmt(mg)+' ('+pct(mo,mg)+'٪)');
+ });
+ return lines.join('\n');
+}
+document.getElementById('copyBtn').addEventListener('click',function(){
+ var text=buildSummary(),box=document.getElementById('summaryBox');
+ box.value=text;
+ function fallback(){box.style.display='block';box.focus();box.select();toast('انسخ النص من المربع تحت 👇');}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(function(){box.style.display='none';toast('✅ اتنسخ الملخص، الصقه في المجموعة');}).catch(fallback);
+ }else{
+  try{
+   box.style.display='block';box.focus();box.select();
+   if(document.execCommand('copy')){box.style.display='none';toast('✅ اتنسخ الملخص، الصقه في المجموعة');}
+   else fallback();
+  }catch(e){fallback();}
+ }
+});
+document.getElementById('exportBtn').addEventListener('click',function(){
+ var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ var a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='goals-backup-'+todayKey()+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+ toast('⬇️ نزلت النسخة الاحتياطية');
+});
+var importFile=document.getElementById('importFile');
+document.getElementById('importBtn').addEventListener('click',function(){importFile.click();});
+importFile.addEventListener('change',function(){
+ var f=importFile.files&&importFile.files[0];
+ if(!f)return;
+ var reader=new FileReader();
+ reader.onload=function(){
+  try{
+   var s=JSON.parse(reader.result);
+   if(!s||typeof s!=='object'||!s.days||!s.goals)throw new Error('bad');
+   if(!confirm('استيراد النسخة حيستبدل بياناتك الحالية، متأكد؟')){importFile.value='';return;}
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(s));
+   state=loadState();ensureToday();save();
+   nameInput.value=state.name||'';
+   render();toast('✅ تم استيراد النسخة بنجاح');
+  }catch(e){toast('⚠️ الملف ده ما نسخة صحيحة');}
+  importFile.value='';
+ };
+ reader.readAsText(f);
+});
+var toastTimer=null;
+function toast(msg){
+ var t=document.getElementById('toast');
+ t.textContent=msg;t.classList.add('show');
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){t.classList.remove('show');},2600);
+}
+var lastDay=todayKey();
+function checkRollover(){if(todayKey()!==lastDay){lastDay=todayKey();ensureToday();save();render();}}
+setInterval(checkRollover,60000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checkRollover();});
+render();
+</script>
+</body>
+</html>
